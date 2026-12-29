@@ -130,7 +130,7 @@ try:
         connection.close()
 
     if not results:
-        print("\\nDrug not recognized.")
+        print("\nDrug not recognized.")
 
     else:
         # 5. Display Retrieved Ingredients
@@ -143,10 +143,10 @@ try:
         })
 
         if not ingredients_1 or not ingredients_2:
-            print("\\nUnable to resolve medication ingredients.")
+            print("\nUnable to resolve medication ingredients.")
 
         else:
-            print("\\n========== Resolved Ingredients ==========")
+            print("\n========== Resolved Ingredients ==========")
             print(f"{drug_1}: {' | '.join(ingredients_1)}")
             print(f"{drug_2}: {' | '.join(ingredients_2)}")
 
@@ -166,10 +166,10 @@ try:
 
             # 7. Check Retrieved Data
             if not interactions:
-                print("\\nNo interaction found in the available dataset.")
+                print("\nNo interaction found in the available dataset.")
 
             else:
-                print("\\n========== Retrieved Interactions ==========")
+                print("\n========== Retrieved Interactions ==========")
 
                 for interaction in interactions:
                     print(interaction)
@@ -219,9 +219,9 @@ Summarize the retrieved interaction records briefly.
                 result = response.json()
 
                 # 10. Display AI Response
-                print("\\n========== AI Explanation ==========")
+                print("\n========== AI Explanation ==========")
                 print(result["message"]["content"])
 
 except Exception as e:
-    print("\\nAn error occurred:")
+    print("\nAn error occurred:")
     print(e)
