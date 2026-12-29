@@ -88,27 +88,34 @@ Summarize the retrieved interaction records briefly.
                     "OLLAMA_URL",
                     "http://localhost:11434/api/chat"
                 )
-                response = requests.post(
-                    ollama_url,
-                    json={
-                        "model": "qwen2.5:3b",
-                        "messages": [
-                            {
-                                "role": "user",
-                                "content": prompt
-                            }
-                        ],
-                        "stream": False
-                    },
-                    timeout=120
-                )
+                try:
+                    response = requests.post(
+                        ollama_url,
+                        json={
+                            "model": "qwen2.5:3b",
+                            "messages": [
+                                {
+                                    "role": "user",
+                                    "content": prompt
+                                }
+                            ],
+                            "stream": False
+                        },
+                        timeout=(3, 120)
+                    )
 
-                response.raise_for_status()
-                result = response.json()
+                    response.raise_for_status()
+                    result = response.json()
 
-                # 10. Display AI Response
-                print("\n========== AI Explanation ==========")
-                print(result["message"]["content"])
+                    # 10. Display AI Response
+                    print("\n========== AI Explanation ==========")
+                    print(result["message"]["content"])
+                except requests.RequestException:
+                    print("\n========== AI Explanation ==========")
+                    print(
+                        "AI explanation unavailable: Ollama (qwen2.5:3b) is not running locally. "
+                        "Retrieved interaction results above are complete."
+                    )
 
 except Exception as e:
     print("\nAn error occurred:")

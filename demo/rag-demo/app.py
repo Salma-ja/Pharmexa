@@ -221,29 +221,36 @@ Summarize the retrieved interaction records briefly.
                         "http://localhost:11434/api/chat"
                     )
 
-                    response = requests.post(
-                        ollama_url,
-                        json={
-                            "model": "qwen2.5:3b",
-                            "messages": [
-                                {
-                                    "role": "user",
-                                    "content": prompt
-                                }
-                            ],
-                            "stream": False
-                        },
-                        timeout=120
-                    )
+                    try:
+                        response = requests.post(
+                            ollama_url,
+                            json={
+                                "model": "qwen2.5:3b",
+                                "messages": [
+                                    {
+                                        "role": "user",
+                                        "content": prompt
+                                    }
+                                ],
+                                "stream": False
+                            },
+                            timeout=(3, 120)
+                        )
 
-                    response.raise_for_status()
-                    result = response.json()
+                        response.raise_for_status()
+                        result = response.json()
 
-                    st.write(result["message"]["content"])
+                        st.write(result["message"]["content"])
 
-                    st.caption(
-                        "AI Model: Qwen2.5:3b | Source: DDInter"
-                    )
+                        st.caption(
+                            "AI Model: Qwen2.5:3b | Source: DDInter"
+                        )
+                    except requests.RequestException:
+                        st.info(
+                            "AI explanation is unavailable because Ollama "
+                            "(`qwen2.5:3b`) is not running locally. The "
+                            "retrieved interaction results above are complete."
+                        )
 
                 elif unresolved_pairs:
                     st.warning(
