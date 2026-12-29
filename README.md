@@ -28,9 +28,14 @@ uvicorn app.main:app --reload --port 8000
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request to `main`. It builds the Docker image, starts the container, and verifies `/health`.
 
+## Demo
+
+The local RAG prototype (Streamlit UI, SQL Server lookup scripts, Ollama summarization, evaluation dataset, and semantic similarity test) is available in [`demo/rag-demo/`](demo/rag-demo/README.md).
+
 ## Files
 
 - `app/main.py` — minimal FastAPI starter app
+- `demo/rag-demo/` — standalone local RAG demo scripts (not deployed)
 - `requirements.txt` — Python dependencies
 - `Dockerfile` — Docker image build instructions
 - `.dockerignore` — files excluded from Docker build

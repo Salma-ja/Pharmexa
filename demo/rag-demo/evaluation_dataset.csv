@@ -1,0 +1,21 @@
+drug_a,drug_b,expected_severity
+Phentermine,Ibuprofen,Unknown
+Vincristine,Ketoconazole,Major
+Doxorubicin,Glasdegib,Moderate
+Clopidogrel,Irbesartan,Unknown
+Sotalol,Ondansetron,Major
+Tolmetin,Potassium bicarbonate,Moderate
+Ethanol,Isotretinoin,Moderate
+Modafinil,Doxorubicin,Minor
+Demeclocycline,Calcium citrate,Moderate
+Zoledronic acid,Tretinoin,Unknown
+Amcinonide,Ertugliflozin,Minor
+Prednisone,Somatrem,Moderate
+Erythromycin,Entrectinib,Major
+Olanzapine,Epirubicin,Moderate
+Pentamidine,Glasdegib,Moderate
+Trovafloxacin,Balsalazide,Moderate
+Ondansetron,Lactitol,Moderate
+Lamivudine,Etoposide,Unknown
+Cabergoline,Celecoxib,Unknown
+Lomitapide,Dimethyl fumarate,Major
