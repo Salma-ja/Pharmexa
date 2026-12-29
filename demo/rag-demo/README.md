@@ -2,7 +2,7 @@
 
 Prototype scripts for the Pharmexa drug interaction checker (SQL Server lookup, local LLM summarization with Ollama, evaluation script, and semantic similarity test).
 
-> Note: This folder is a standalone local demo and is **not** included in the root Docker image or CI workflow.
+> Note: These scripts are the local RAG prototype for Pharmexa (GP1) and run separately from the FastAPI starter service in [`app/main.py`](../../app/main.py). They use local SQL Server and Ollama rather than the root Docker/CI setup.
 
 ## Files
 
