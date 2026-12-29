@@ -1,4 +1,5 @@
 streamlit>=1.68.0,<2.0.0
-pyodbc>=5.5.0,<6.0.0
 requests>=2.34.0,<3.0.0
 sentence-transformers>=6.3.0,<7.0.0
+# Optional: only needed if connecting to local SQL Server (PharmexadDB) instead of the bundled SQLite fallback
+# pyodbc>=5.5.0,<6.0.0

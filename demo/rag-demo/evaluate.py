@@ -1,25 +1,15 @@
 
-import pyodbc
 import csv
+from pathlib import Path
+
+from db_helper import fetch_direct_interactions, get_backend
 
 # =====================================
-# 1. Database Connection
+# 1. Load Evaluation Dataset
 # =====================================
 
-connection_string = (
-    "DRIVER={ODBC Driver 18 for SQL Server};"
-    "SERVER=localhost;"
-    "DATABASE=PharmexadDB;"
-    "Trusted_Connection=yes;"
-    "TrustServerCertificate=yes;"
-)
-
-
-# =====================================
-# 2. Load Evaluation Dataset
-# =====================================
-
-with open("evaluation_dataset.csv", "r", encoding="utf-8-sig") as file:
+dataset_path = Path(__file__).resolve().parent / "evaluation_dataset.csv"
+with open(dataset_path, "r", encoding="utf-8-sig") as file:
 
     reader = csv.reader(file, delimiter=',')
 
@@ -45,15 +35,15 @@ if not test_cases:
 
 
 # =====================================
-# 3. Connect to SQL Server
+# 2. Select Database Backend (SQL Server if available, else local SQLite)
 # =====================================
 
-connection = pyodbc.connect(connection_string)
-cursor = connection.cursor()
+backend = get_backend()
+print("Database Backend:", backend)
 
 
 # =====================================
-# 4. Evaluation Counters
+# 3. Evaluation Counters
 # =====================================
 
 total_cases = len(test_cases)
@@ -64,24 +54,7 @@ exact_matches = 0
 
 
 # =====================================
-# 5. Retrieval Query
-# =====================================
-
-query = """
-    SELECT DISTINCT
-        Drug_A,
-        Drug_B,
-        Level
-    FROM DrugInteractions
-    WHERE
-        (Drug_A = ? AND Drug_B = ?)
-        OR
-        (Drug_A = ? AND Drug_B = ?)
-"""
-
-
-# =====================================
-# 6. Run Evaluation
+# 4. Run Evaluation
 # =====================================
 
 print("\n========== Evaluation Results ==========\n")
@@ -92,21 +65,20 @@ for index, case in enumerate(test_cases, start=1):
     drug_b = case["drug_b"]
     expected_severity = case["expected_severity"]
 
-    cursor.execute(
-        query,
-        (drug_a, drug_b, drug_b, drug_a)
+    results = fetch_direct_interactions(
+        drug_a,
+        drug_b,
+        backend=backend
     )
-
-    results = cursor.fetchall()
 
     if results:
 
         retrieval_success += 1
 
         actual_severities = {
-            row.Level.strip().lower()
+            row[4].strip().lower()
             for row in results
-            if row.Level is not None
+            if row[4] is not None
         }
 
         severity_found = expected_severity.lower() in actual_severities
@@ -177,12 +149,5 @@ print(
 
 print(f"Exact Match Accuracy: {exact_match_accuracy:.2f}%")
 
-
-# =====================================
-# 9. Close Connection
-# =====================================
-
-cursor.close()
-connection.close()
 
 print("\nEvaluation Completed!")

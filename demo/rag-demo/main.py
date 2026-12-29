@@ -1,22 +1,10 @@
 
-import pyodbc
 from itertools import combinations
 
-# =====================================
-# 1. Database Connection
-# =====================================
-
-connection_string = (
-    "DRIVER={ODBC Driver 18 for SQL Server};"
-    "SERVER=localhost;"
-    "DATABASE=PharmexadDB;"
-    "Trusted_Connection=yes;"
-    "TrustServerCertificate=yes;"
-)
-
+from db_helper import fetch_direct_interactions, get_backend
 
 # =====================================
-# 2. Collect User Medications
+# 1. Collect User Medications
 # =====================================
 
 drugs = []
@@ -70,47 +58,25 @@ else:
     try:
 
         # =====================================
-        # 5. Connect to SQL Server
+        # 5. Retrieve Interactions (SQL Server if available, else local SQLite)
         # =====================================
 
-        connection = pyodbc.connect(connection_string)
-        cursor = connection.cursor()
-
-
-        # =====================================
-        # 6. Retrieve Interactions
-        # =====================================
-
+        backend = get_backend()
         all_interactions = []
-
-        query = """
-            SELECT DISTINCT
-                DDInterID_A,
-                Drug_A,
-                DDInterID_B,
-                Drug_B,
-                Level
-            FROM DrugInteractions
-            WHERE
-                (Drug_A = ? AND Drug_B = ?)
-                OR
-                (Drug_A = ? AND Drug_B = ?)
-        """
 
         for drug_1, drug_2 in drug_pairs:
 
-            cursor.execute(
-                query,
-                (drug_1, drug_2, drug_2, drug_1)
+            results = fetch_direct_interactions(
+                drug_1,
+                drug_2,
+                backend=backend
             )
-
-            results = cursor.fetchall()
 
             all_interactions.extend(results)
 
 
         # =====================================
-        # 7. Display Results
+        # 6. Display Results
         # =====================================
 
         print("\n========== Interaction Results ==========")
@@ -122,21 +88,14 @@ else:
             for row in all_interactions:
 
                 print("\n-------------------------")
-                print("Drug A:", row.Drug_A)
-                print("Drug B:", row.Drug_B)
-                print("Severity:", row.Level)
+                print("Drug A:", row[1])
+                print("Drug B:", row[3])
+                print("Severity:", row[4])
                 print("-------------------------")
 
         else:
 
             print("\nNo interaction found in the available dataset.")
-
-
-        # =====================================
-        # 8. Close Connection
-        # =====================================
-
-        connection.close()
 
 
     except Exception as e:

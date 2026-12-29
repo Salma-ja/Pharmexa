@@ -1,133 +1,16 @@
 
-import pyodbc
 import requests
 import json
 
-# 1. Database Connection
-connection_string = (
-    "DRIVER={ODBC Driver 18 for SQL Server};"
-    "SERVER=localhost;"
-    "DATABASE=PharmexadDB;"
-    "Trusted_Connection=yes;"
-    "TrustServerCertificate=yes;"
-)
+from db_helper import fetch_interaction_pairs
 
-# 2. Collect Drug Names
+# 1. Collect Drug Names
 drug_1 = input("Enter first drug (Trade or Scientific name): ").strip()
 drug_2 = input("Enter second drug (Trade or Scientific name): ").strip()
 
-# 3. Retrieve and Normalize Drug Ingredients
-query = """
-WITH DrugInputs AS
-(
-    SELECT 1 AS DrugNumber, CAST(? AS NVARCHAR(255)) AS InputName
-    UNION ALL
-    SELECT 2, CAST(? AS NVARCHAR(255))
-),
-TradeIngredients AS
-(
-    SELECT DISTINCT
-        i.DrugNumber,
-        i.InputName,
-        j.Trade_name,
-        LTRIM(RTRIM(
-            LEFT(
-                s.value,
-                PATINDEX('%[0-9]%', s.value + '0123456789') - 1
-            )
-        )) AS OriginalName
-    FROM DrugInputs i
-    INNER JOIN JordanianDrugs j
-        ON j.Trade_name = i.InputName
-        OR j.Trade_name LIKE i.InputName + ' (%'
-    CROSS APPLY STRING_SPLIT(j.Scientific_name, ',') s
-),
-DirectIngredients AS
-(
-    SELECT
-        i.DrugNumber,
-        i.InputName,
-        CAST(NULL AS NVARCHAR(255)) AS Trade_name,
-        i.InputName AS OriginalName
-    FROM DrugInputs i
-    WHERE NOT EXISTS
-    (
-        SELECT 1
-        FROM JordanianDrugs j
-        WHERE j.Trade_name = i.InputName
-           OR j.Trade_name LIKE i.InputName + ' (%'
-    )
-    AND EXISTS
-    (
-        SELECT 1
-        FROM DrugInteractions d
-        WHERE d.Drug_A = i.InputName
-           OR d.Drug_B = i.InputName
-    )
-),
-AllIngredients AS
-(
-    SELECT * FROM TradeIngredients
-    UNION ALL
-    SELECT * FROM DirectIngredients
-),
-NormalizedIngredients AS
-(
-    SELECT DISTINCT
-        a.DrugNumber,
-        a.InputName,
-        a.Trade_name,
-        a.OriginalName,
-        COALESCE(m.DDInterName, a.OriginalName) AS Ingredient
-    FROM AllIngredients a
-    LEFT JOIN DrugNameMapping m
-        ON a.OriginalName = m.OriginalName
-),
-IngredientPairs AS
-(
-    SELECT
-        a.InputName AS Drug1Input,
-        a.Trade_name AS TradeName1,
-        a.OriginalName AS OriginalName1,
-        a.Ingredient AS Ingredient1,
-
-        b.InputName AS Drug2Input,
-        b.Trade_name AS TradeName2,
-        b.OriginalName AS OriginalName2,
-        b.Ingredient AS Ingredient2
-
-    FROM NormalizedIngredients a
-    CROSS JOIN NormalizedIngredients b
-    WHERE a.DrugNumber = 1
-      AND b.DrugNumber = 2
-)
-SELECT DISTINCT
-    p.*,
-    d.Drug_A,
-    d.Drug_B,
-    d.Level
-FROM IngredientPairs p
-LEFT JOIN DrugInteractions d
-    ON (
-        d.Drug_A = p.Ingredient1
-        AND d.Drug_B = p.Ingredient2
-    )
-    OR (
-        d.Drug_B = p.Ingredient1
-        AND d.Drug_A = p.Ingredient2
-    );
-"""
-
 try:
-    # 4. Connect to SQL Server
-    connection = pyodbc.connect(connection_string)
-
-    try:
-        cursor = connection.cursor()
-        cursor.execute(query, (drug_1, drug_2))
-        results = cursor.fetchall()
-    finally:
-        connection.close()
+    # 2. Retrieve and Normalize Drug Ingredients (SQL Server if available, else local SQLite)
+    results = fetch_interaction_pairs(drug_1, drug_2)
 
     if not results:
         print("\nDrug not recognized.")
