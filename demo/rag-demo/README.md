@@ -20,6 +20,8 @@ Prototype scripts for the Pharmexa drug interaction checker (drug lookup, local 
   - `jordanian_drugs.csv.gz` (10,628 rows)
   - `drug_name_mapping.csv.gz` (1 row)
 - `requirements.txt` — Python dependencies for running the demo scripts.
+- `Dockerfile` — Standalone Docker image for the Streamlit UI (`app.py`) with the SQLite database pre-built (excludes `sentence-transformers`/PyTorch to keep the image small).
+- `.dockerignore` — Files excluded from the demo Docker build context.
 
 ## Prerequisites
 
@@ -60,3 +62,16 @@ python evaluate.py
 # Semantic similarity prototype
 python semantic_demo.py
 ```
+
+## Run with Docker
+
+Builds only the Streamlit UI (`app.py`) with the SQLite database pre-built, without affecting the root FastAPI `Dockerfile` or CI workflow:
+
+```bash
+cd demo/rag-demo
+docker build -t pharmexa-rag-demo .
+docker run --rm -p 8501:8501 pharmexa-rag-demo
+```
+
+- Demo UI: <http://localhost:8501>
+- **Ollama connection:** Inside Docker, `OLLAMA_URL` defaults to `http://host.docker.internal:11434/api/chat` (works out of the box on Docker Desktop for Windows/macOS). On Linux, add `--add-host=host.docker.internal:host-gateway` to `docker run`. You can override it with `-e OLLAMA_URL=...`.

@@ -1,4 +1,5 @@
 
+import os
 import requests
 import json
 
@@ -83,8 +84,12 @@ Summarize the retrieved interaction records briefly.
 """
 
                 # 9. Send Context to Local LLM
+                ollama_url = os.environ.get(
+                    "OLLAMA_URL",
+                    "http://localhost:11434/api/chat"
+                )
                 response = requests.post(
-                    "http://localhost:11434/api/chat",
+                    ollama_url,
                     json={
                         "model": "qwen2.5:3b",
                         "messages": [

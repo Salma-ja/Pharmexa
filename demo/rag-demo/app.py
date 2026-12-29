@@ -1,4 +1,5 @@
 
+import os
 import streamlit as st
 import requests
 import json
@@ -215,8 +216,13 @@ Summarize the retrieved interaction records briefly.
                     st.divider()
                     st.subheader("AI Explanation")
 
+                    ollama_url = os.environ.get(
+                        "OLLAMA_URL",
+                        "http://localhost:11434/api/chat"
+                    )
+
                     response = requests.post(
-                        "http://localhost:11434/api/chat",
+                        ollama_url,
                         json={
                             "model": "qwen2.5:3b",
                             "messages": [
