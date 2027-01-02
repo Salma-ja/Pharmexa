@@ -8,11 +8,9 @@ Graduation Project 1 (2026/2027) — A drug-drug interaction checker for pharmac
 
 ## Pull & Run from Docker Hub
 
-Once Docker Hub secrets are configured and the workflow runs on `main`:
-
 ```bash
-docker pull DOCKERHUB_USERNAME/pharmexa:latest
-docker run --rm -p 8000:8000 DOCKERHUB_USERNAME/pharmexa:latest
+docker pull osamaghanemss/pharmexa:latest
+docker run --rm -p 8000:8000 osamaghanemss/pharmexa:latest
 ```
 
 - App: <http://localhost:8000>
