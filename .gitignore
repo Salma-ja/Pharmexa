@@ -1,9 +1,12 @@
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
+.ruff_cache/
 .env
 *.pem
 *.key
+*.tar
 .vscode/
 .idea/
 .DS_Store
