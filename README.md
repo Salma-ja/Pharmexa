@@ -57,9 +57,28 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request 
    - `DOCKERHUB_TOKEN`
 4. Push to `main` (or trigger **Actions → Pharmexa CI/CD → Run workflow**).
 
-## Demo
+## Run the RAG Demo (`demo/rag-demo/`)
 
-The local RAG prototype (Streamlit UI, SQL Server/SQLite lookup scripts, Ollama `qwen2.5:3b` summarization, 20-pair evaluation dataset, and semantic similarity test) is in [`demo/rag-demo/`](demo/rag-demo/README.md).
+The standalone local RAG prototype (Streamlit UI, 222k DDInter interactions, 10.6k Jordanian drugs, optional Ollama `qwen2.5:3b` summarization, and 20-pair evaluation dataset) lives in [`demo/rag-demo/`](demo/rag-demo/README.md).
+
+### With Docker
+
+```bash
+cd demo/rag-demo
+docker build -t pharmexa-rag-demo .
+docker run --rm -p 8501:8501 pharmexa-rag-demo
+```
+
+- Demo UI: <http://localhost:8501>
+
+### Locally with Python (Windows PowerShell)
+
+```powershell
+cd demo/rag-demo
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
 
 ## Files
 
