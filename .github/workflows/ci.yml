@@ -63,34 +63,57 @@ jobs:
             echo "can_push=true" >> "$GITHUB_OUTPUT"
             echo "image_latest=${DOCKERHUB_USERNAME}/pharmexa:latest" >> "$GITHUB_OUTPUT"
             echo "image_sha=${DOCKERHUB_USERNAME}/pharmexa:${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+            echo "image_demo=${DOCKERHUB_USERNAME}/pharmexa:rag-demo" >> "$GITHUB_OUTPUT"
           else
             echo "can_push=false" >> "$GITHUB_OUTPUT"
             echo "image_latest=pharmexa:ci" >> "$GITHUB_OUTPUT"
             echo "image_sha=pharmexa:${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+            echo "image_demo=pharmexa:rag-demo" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build Docker image
+      - name: Build Docker images
         run: |
           docker build \
             -t "${{ steps.meta.outputs.image_latest }}" \
             -t "${{ steps.meta.outputs.image_sha }}" \
             .
+          docker build \
+            -t "${{ steps.meta.outputs.image_demo }}" \
+            demo/rag-demo
 
-      - name: Smoke-test container
+      - name: Smoke-test containers
         run: |
           docker run -d --name pharmexa-check -p 127.0.0.1:8000:8000 "${{ steps.meta.outputs.image_latest }}"
-          trap 'docker rm -f pharmexa-check >/dev/null 2>&1 || true' EXIT
+          docker run -d --name pharmexa-demo-check -p 127.0.0.1:8501:8501 "${{ steps.meta.outputs.image_demo }}"
+          trap 'docker rm -f pharmexa-check pharmexa-demo-check >/dev/null 2>&1 || true' EXIT
 
+          api_ok=false
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:8000/health | grep -q '"status":"ok"'; then
-              echo "Health check passed."
-              exit 0
+              echo "FastAPI health check passed."
+              api_ok=true
+              break
             fi
             sleep 1
           done
+          if [[ "$api_ok" != "true" ]]; then
+            docker logs pharmexa-check
+            exit 1
+          fi
 
-          docker logs pharmexa-check
-          exit 1
+          demo_ok=false
+          for i in $(seq 1 25); do
+            if curl -sf http://127.0.0.1:8501/_stcore/health | grep -q 'ok'; then
+              echo "RAG demo health check passed."
+              demo_ok=true
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$demo_ok" != "true" ]]; then
+            docker logs pharmexa-demo-check
+            exit 1
+          fi
 
       - name: Log in to Docker Hub
         if: steps.meta.outputs.can_push == 'true'
@@ -99,11 +122,12 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Push Docker image to Docker Hub
+      - name: Push Docker images to Docker Hub
         if: steps.meta.outputs.can_push == 'true'
         run: |
           docker push "${{ steps.meta.outputs.image_latest }}"
           docker push "${{ steps.meta.outputs.image_sha }}"
+          docker push "${{ steps.meta.outputs.image_demo }}"
 
       - name: Save Docker image locally
         run: docker save "${{ steps.meta.outputs.image_latest }}" -o pharmexa-image.tar

@@ -61,15 +61,22 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request 
 
 The standalone local RAG prototype (Streamlit UI, 222k DDInter interactions, 10.6k Jordanian drugs, optional Ollama `qwen2.5:3b` summarization, and 20-pair evaluation dataset) lives in [`demo/rag-demo/`](demo/rag-demo/README.md).
 
-### With Docker
+### Pull & Run from Docker Hub (no clone needed)
+
+```bash
+docker pull osamaghanemss/pharmexa:rag-demo
+docker run --rm -p 8501:8501 osamaghanemss/pharmexa:rag-demo
+```
+
+- Demo UI: <http://localhost:8501>
+
+### Or Build Locally with Docker
 
 ```bash
 cd demo/rag-demo
 docker build -t pharmexa-rag-demo .
 docker run --rm -p 8501:8501 pharmexa-rag-demo
 ```
-
-- Demo UI: <http://localhost:8501>
 
 ### Locally with Python (Windows PowerShell)
 
