@@ -70,6 +70,16 @@ docker run --rm -p 8501:8501 osamaghanemss/pharmexa:rag-demo
 
 - Demo UI: <http://localhost:8501>
 
+#### Example Drug Pairs to Test
+
+| Medication 1 | Medication 2 | Expected Severity |
+|---|---|---|
+| `Vincristine` | `Ketoconazole` | **Major** |
+| `Sotalol` | `Ondansetron` | **Major** |
+| `Prednisone` | `Somatrem` | **Moderate** |
+| `Modafinil` | `Doxorubicin` | **Minor** |
+| `Clopidogrel` | `Irbesartan` | **Unknown** |
+
 ### Or Build Locally with Docker
 
 ```bash
